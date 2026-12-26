@@ -1,0 +1,4994 @@
+{
+  "cases": [
+    {
+      "name": "mapped Flash translates just the search tool",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "web_search"
+              },
+              {
+                "type": "function",
+                "name": "local_files"
+              }
+            ],
+            "reasoning": {
+              "effort": "none"
+            },
+            "stream": true,
+            "store": false
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "old upstream Flash name",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4-flash",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/0/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "arbitrary public alias uses mapped model",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "public-model",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/0/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pro leaves standard search alone",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4-pro",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-pro",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-pro",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Pro converts a bare native Flash search",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4-pro",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-pro",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-pro",
+            "tools": [
+              {
+                "type": "deepseek_web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/0/type",
+                "value": "web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "retry on Ark leaves standard search alone",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 1,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "ep-example",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "retry on Bailian leaves standard search alone",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "deepseek-v4.1-flash-1214",
+          "attempt": 2,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash-1214",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "retry on official Flash starts with original tools",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 3,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/0/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bailian maps back only the native search type",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "deepseek-v4.1-flash-1214",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash-1214",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "deepseek_web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ark endpoint matches model with a modifier",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "glm@effort:high",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "ep-example",
+            "tools": [
+              {
+                "type": "deepseek_web_search"
+              },
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/0/type",
+                "value": "web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Qwen 4 standard format",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "qwen4-max",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen4-max",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "qwen4-max",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "known alias must not override a different named upstream",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "glm",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "future-version",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "future-version",
+            "tools": [
+              {
+                "type": "deepseek_web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "unrecognized channel with the same model",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-flash",
+          "channel": {
+            "id": 11,
+            "type": 1
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "missing routing data",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": null,
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "no mapped upstream",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "other protocol",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "other path",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses/compact",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "search off with no tools",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "search off with function of the same name",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "empty list stays empty",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": []
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "already native is idempotent",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "deepseek_web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "explicit tool choice none",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "tool_choice": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "administrator disables translation",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "adaptSearch": false
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "invalid tools field",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": {
+              "type": "web_search"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.invalid_tools",
+        "message": "The tools field must be an array"
+      }
+    },
+    {
+      "name": "two incompatible search declarations",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              },
+              {
+                "type": "deepseek_web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.duplicate",
+        "message": "Declare only one web search tool"
+      }
+    },
+    {
+      "name": "duplicate standard search declarations",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              },
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.duplicate",
+        "message": "Declare only one web search tool"
+      }
+    },
+    {
+      "name": "never strip a domain allowlist",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search",
+                "filters": {
+                  "allowed_domains": [
+                    "python.org"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.options",
+        "message": "Search tool options cannot be translated safely. Use a compatible route or a bare search tool"
+      }
+    },
+    {
+      "name": "preserve supported standard search restrictions",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "qwen3",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen3.8-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "qwen3.8-flash",
+            "tools": [
+              {
+                "type": "web_search",
+                "filters": {
+                  "allowed_domains": [
+                    "python.org"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "forced search choice cannot be translated",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "tool_choice": {
+              "type": "web_search"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.choice",
+        "message": "Use automatic tool selection when translating a web search tool"
+      }
+    },
+    {
+      "name": "specific function and search",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "web_search"
+              }
+            ],
+            "tool_choice": {
+              "type": "function",
+              "name": "web_search"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "incompatible tool namespace",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              },
+              {
+                "type": "namespace"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "DeepSeek web search cannot be combined with custom, namespace or tool_search tools"
+      }
+    },
+    {
+      "name": "incompatible tool tool_search",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              },
+              {
+                "type": "tool_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "DeepSeek web search cannot be combined with custom, namespace or tool_search tools"
+      }
+    },
+    {
+      "name": "incompatible tool custom",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              },
+              {
+                "type": "custom"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "DeepSeek web search cannot be combined with custom, namespace or tool_search tools"
+      }
+    },
+    {
+      "name": "incompatible field previous_response_id",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "previous_response_id": "example"
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "Remove previous_response_id, conversation and top_logprobs when using DeepSeek web search"
+      }
+    },
+    {
+      "name": "incompatible field top_logprobs",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "top_logprobs": 0
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "Remove previous_response_id, conversation and top_logprobs when using DeepSeek web search"
+      }
+    },
+    {
+      "name": "incompatible field conversation",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "conversation": "example"
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "Remove previous_response_id, conversation and top_logprobs when using DeepSeek web search"
+      }
+    },
+    {
+      "name": "JSON output cannot become text",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "text": {
+              "format": {
+                "type": "json_schema"
+              }
+            }
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "DeepSeek web search requires plain text output"
+      }
+    },
+    {
+      "name": "explicit text output",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "text": {
+              "format": {
+                "type": "text"
+              }
+            }
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/0/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "web_search_options not silently discarded",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "web_search_options": {}
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "DeepSeek web search does not accept web_search_options"
+      }
+    },
+    {
+      "name": "incompatible item_reference",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "input": [
+              {
+                "type": "item_reference",
+                "id": "item_example"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "DeepSeek web search cannot use item_reference inputs"
+      }
+    },
+    {
+      "name": "native search may coexist with read_url",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              },
+              {
+                "type": "deepseek_read_url"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/0/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "do not combine standard tool with native reader",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4-pro",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-pro",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-pro",
+            "tools": [
+              {
+                "type": "deepseek_web_search"
+              },
+              {
+                "type": "deepseek_read_url"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "The standard search tool cannot be combined with deepseek_read_url"
+      }
+    },
+    {
+      "name": "custom rule for another channel",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "demo",
+          "channel": {
+            "id": 11,
+            "type": 1
+          },
+          "upstreamModel": "sample-model",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "deepseek_web_search",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "sample-model",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/0/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "specific ID overrides channel type",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "demo",
+          "channel": {
+            "id": 11,
+            "type": 1
+          },
+          "upstreamModel": "sample-model",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "deepseek_web_search",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              },
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "web_search",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "high",
+                "channelId": 11
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "sample-model",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "specific ID wins regardless of order",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "demo",
+          "channel": {
+            "id": 11,
+            "type": 1
+          },
+          "upstreamModel": "sample-model",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "web_search",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "high",
+                "channelId": 11
+              },
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "deepseek_web_search",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "sample-model",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "custom rule for different ID does not run",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "demo",
+          "channel": {
+            "id": 11,
+            "type": 1
+          },
+          "upstreamModel": "sample-model",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "deepseek_web_search",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "high",
+                "channelId": 5
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "sample-model",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "block requested search on unsupported route",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "demo",
+          "channel": {
+            "id": 11,
+            "type": 1
+          },
+          "upstreamModel": "sample-model",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "reject",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "sample-model",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.unsupported",
+        "message": "Web search is disabled for this route"
+      }
+    },
+    {
+      "name": "an unsupported route accepts requests without web tools",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "demo",
+          "channel": {
+            "id": 11,
+            "type": 1
+          },
+          "upstreamModel": "sample-model",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "reject",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "sample-model",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "keep can override a preset",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 43,
+                "upstreamModel": "deepseek-flash",
+                "searchTool": "keep",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "native defaults stay untouched",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash"
+          },
+          "summary": {
+            "totalTextLength": 20000,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "below threshold",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash"
+          },
+          "summary": {
+            "totalTextLength": 3999,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "reasoning.set",
+            "effort": "low",
+            "override": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "at threshold",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash"
+          },
+          "summary": {
+            "totalTextLength": 4000,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "reasoning.set",
+            "effort": "high",
+            "override": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "long rule disabled",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "longTextChars": 0
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash"
+          },
+          "summary": {
+            "totalTextLength": 9000,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "unsupported long effort falls back to configured default",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen3",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen3.8-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen3"
+          },
+          "summary": {
+            "totalTextLength": 9000,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "reasoning.set",
+            "effort": "low",
+            "override": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "unavailable default not injected",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "glm-5.3-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "none"
+          }
+        },
+        {
+          "body": {
+            "model": "glm-5.3-flash"
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "native thinking.type wins",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "explicit false wins",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "enable_thinking": false
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "modifier wins even without body field",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high"
+          }
+        },
+        {
+          "summary": {
+            "reasoningEffort": "none",
+            "totalTextLength": 9000
+          },
+          "body": {}
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "without a summary use the body's effort",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high"
+          }
+        },
+        {
+          "body": {
+            "reasoning": {
+              "effort": "max"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "unknown model is untouched",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "future",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "future",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high"
+          }
+        },
+        {
+          "body": {
+            "model": "future"
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "no thinking policy on other path",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/chat/completions",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash"
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Flash keeps none",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Flash keeps low",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "low"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "low"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Flash keeps high",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "high"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "high"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Flash keeps max",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "max"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "max"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Pro keeps none",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4-pro",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-pro",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-pro",
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Pro keeps low",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4-pro",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-pro",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-pro",
+            "reasoning": {
+              "effort": "low"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "low"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Pro keeps high",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4-pro",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-pro",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-pro",
+            "reasoning": {
+              "effort": "high"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "high"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Pro keeps max",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4-pro",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-pro",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-pro",
+            "reasoning": {
+              "effort": "max"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "max"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Ark DS keeps none",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Ark DS keeps low",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "low"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "low"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Ark DS keeps high",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "high"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "high"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Ark DS keeps max",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "max"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "max"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Bailian DS keeps none",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "deepseek-v4.1-flash-1214",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Bailian DS keeps low",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "deepseek-v4.1-flash-1214",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "low"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "low"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Bailian DS keeps high",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "deepseek-v4.1-flash-1214",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "high"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "high"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Bailian DS keeps max",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "deepseek-v4.1-flash-1214",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "max"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "max"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Qwen 3.8 keeps none",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen3",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen3.8-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen3",
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Qwen 3.8 keeps low",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen3",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen3.8-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen3",
+            "reasoning": {
+              "effort": "low"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "low"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Qwen 3.8 keeps medium",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen3",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen3.8-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen3",
+            "reasoning": {
+              "effort": "medium"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "medium"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Qwen 3.8 keeps xhigh",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen3",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen3.8-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen3",
+            "reasoning": {
+              "effort": "xhigh"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "xhigh"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Qwen 4 keeps none",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen4-max",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen4-max",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen4-max",
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Qwen 4 keeps low",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen4-max",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen4-max",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen4-max",
+            "reasoning": {
+              "effort": "low"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "low"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Qwen 4 keeps high",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen4-max",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen4-max",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen4-max",
+            "reasoning": {
+              "effort": "high"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "high"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Qwen 4 keeps xhigh",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen4-max",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen4-max",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen4-max",
+            "reasoning": {
+              "effort": "xhigh"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "xhigh"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Seed keeps none",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "doubao-seed",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "doubao-seed",
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Seed keeps low",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "doubao-seed",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "doubao-seed",
+            "reasoning": {
+              "effort": "low"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "low"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Seed keeps medium",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "doubao-seed",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "doubao-seed",
+            "reasoning": {
+              "effort": "medium"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "medium"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Seed keeps high",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "doubao-seed",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "doubao-seed",
+            "reasoning": {
+              "effort": "high"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "high"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "GLM 5.2 keeps none",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "glm",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "glm",
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "GLM 5.2 keeps high",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "glm",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "glm",
+            "reasoning": {
+              "effort": "high"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "high"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "GLM 5.2 keeps max",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "glm",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "glm",
+            "reasoning": {
+              "effort": "max"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "max"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "GLM 5.3 Flash keeps low",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "glm-5.3-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "glm-5.3-flash",
+            "reasoning": {
+              "effort": "low"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "low"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "GLM 5.3 Flash keeps high",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "glm-5.3-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "glm-5.3-flash",
+            "reasoning": {
+              "effort": "high"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "high"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "GLM 5.3 Flash keeps max",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "glm-5.3-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "glm-5.3-flash",
+            "reasoning": {
+              "effort": "max"
+            }
+          },
+          "summary": {
+            "totalTextLength": 5000,
+            "reasoningEffort": "max"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "default policy passes unknown effort",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "future"
+            }
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": "future"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "opt in to a lower native level",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "unsupportedEffort": "lower"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "medium"
+            }
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": "medium"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "reasoning.set",
+            "effort": "low",
+            "override": true
+          }
+        ],
+        "notice": {
+          "en": "Lowered an unsupported effort to low",
+          "zh": "所选档位不受支持，已降至 low"
+        }
+      }
+    },
+    {
+      "name": "Qwen 3.8 high lowers to medium",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen3",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen3.8-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "unsupportedEffort": "lower"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen3",
+            "reasoning": {
+              "effort": "high"
+            }
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": "high"
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "reasoning.set",
+            "effort": "medium",
+            "override": true
+          }
+        ],
+        "notice": {
+          "en": "Lowered an unsupported effort to medium",
+          "zh": "所选档位不受支持，已降至 medium"
+        }
+      }
+    },
+    {
+      "name": "never enable thinking when off is unavailable",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "glm-5.3-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "unsupportedEffort": "lower"
+          }
+        },
+        {
+          "body": {
+            "model": "glm-5.3-flash",
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": "none"
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "reasoning.unsupported",
+        "message": "This route does not support the requested effort. Supported levels are low, high, max"
+      }
+    },
+    {
+      "name": "no weaker positive alternative",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "unsupportedEffort": "lower"
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash",
+            "reasoning": {
+              "effort": "minimal"
+            }
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": "minimal"
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "reasoning.unsupported",
+        "message": "This route does not support the requested effort. Supported levels are none, low, high, max"
+      }
+    },
+    {
+      "name": "strict policy rejects unsupported level",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "qwen4-max",
+          "channel": {
+            "id": 11,
+            "type": 17
+          },
+          "upstreamModel": "qwen4-max",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "unsupportedEffort": "reject"
+          }
+        },
+        {
+          "body": {
+            "model": "qwen4-max",
+            "reasoning": {
+              "effort": "medium"
+            }
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": "medium"
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "reasoning.unsupported",
+        "message": "This route does not support the requested effort. Supported levels are none, low, high, xhigh"
+      }
+    },
+    {
+      "name": "model default overrides instance default",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "demo",
+          "channel": {
+            "id": 11,
+            "type": 1
+          },
+          "upstreamModel": "sample-model",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "routes": [
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "deepseek_web_search",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              },
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "web_search",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "high",
+                "channelId": 11
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "demo"
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "reasoning.set",
+            "effort": "high",
+            "override": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty efforts disable reasoning changes",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "demo",
+          "channel": {
+            "id": 11,
+            "type": 1
+          },
+          "upstreamModel": "sample-model",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "defaultEffort": "low",
+            "longTextChars": 4000,
+            "longTextEffort": "high",
+            "routes": [
+              {
+                "channelType": 1,
+                "upstreamModel": "sample-model",
+                "searchTool": "deepseek_web_search",
+                "efforts": [],
+                "defaultEffort": ""
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "demo"
+          },
+          "summary": {
+            "totalTextLength": 12000,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "duplicate rules",
+      "hook": "validateConfig",
+      "args": [
+        {
+          "routes": [
+            {
+              "channelType": 1,
+              "upstreamModel": "sample-model",
+              "searchTool": "deepseek_web_search",
+              "efforts": [
+                "none",
+                "low",
+                "high"
+              ],
+              "defaultEffort": "low"
+            },
+            {
+              "channelType": 1,
+              "upstreamModel": "sample-model",
+              "searchTool": "deepseek_web_search",
+              "efforts": [
+                "none",
+                "low",
+                "high"
+              ],
+              "defaultEffort": "low"
+            }
+          ]
+        }
+      ],
+      "expectedError": "Duplicate channel and upstream model rule"
+    },
+    {
+      "name": "unavailable model default",
+      "hook": "validateConfig",
+      "args": [
+        {
+          "routes": [
+            {
+              "channelType": 1,
+              "upstreamModel": "sample-model",
+              "searchTool": "deepseek_web_search",
+              "efforts": [
+                "none",
+                "low",
+                "high"
+              ],
+              "defaultEffort": "max"
+            }
+          ]
+        }
+      ],
+      "expectedError": "The model default must be one of its supported efforts"
+    },
+    {
+      "name": "whitespace in upstream identifier",
+      "hook": "validateConfig",
+      "args": [
+        {
+          "routes": [
+            {
+              "channelType": 1,
+              "upstreamModel": " test ",
+              "searchTool": "deepseek_web_search",
+              "efforts": [
+                "none",
+                "low",
+                "high"
+              ],
+              "defaultEffort": "low"
+            }
+          ]
+        }
+      ],
+      "expectedError": "Use an exact upstream model name without surrounding whitespace"
+    },
+    {
+      "name": "prior function result is opaque: completed",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "web_search"
+              }
+            ],
+            "input": [
+              {
+                "type": "function_call_output",
+                "call_id": "call_example",
+                "output": "{\"status\":\"completed\",\"usage\":{\"input_tokens\":12,\"output_tokens\":3},\"error\":null}"
+              },
+              {
+                "role": "user",
+                "content": "Continue"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "prior function result is opaque: failed",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "web_search"
+              }
+            ],
+            "input": [
+              {
+                "type": "function_call_output",
+                "call_id": "call_example",
+                "output": "{\"status\":\"failed\",\"usage\":{\"input_tokens\":0,\"output_tokens\":0},\"error\":\"sample failure\"}"
+              },
+              {
+                "role": "user",
+                "content": "Continue"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "prior function result is opaque: incomplete",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "web_search"
+              }
+            ],
+            "input": [
+              {
+                "type": "function_call_output",
+                "call_id": "call_example",
+                "output": "{\"status\":\"incomplete\",\"usage\":{\"output_tokens\":2},\"error\":null}"
+              },
+              {
+                "role": "user",
+                "content": "Continue"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "prior function result is opaque: queued",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "web_search"
+              }
+            ],
+            "input": [
+              {
+                "type": "function_call_output",
+                "call_id": "call_example",
+                "output": "{\"status\":\"queued\",\"usage\":null,\"error\":null}"
+              },
+              {
+                "role": "user",
+                "content": "Continue"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "prior function result is opaque: in_progress",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "web_search"
+              }
+            ],
+            "input": [
+              {
+                "type": "function_call_output",
+                "call_id": "call_example",
+                "output": "{\"status\":\"in_progress\",\"usage\":null,\"error\":null}"
+              },
+              {
+                "role": "user",
+                "content": "Continue"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "prior function result is opaque: cancelled",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "web_search"
+              }
+            ],
+            "input": [
+              {
+                "type": "function_call_output",
+                "call_id": "call_example",
+                "output": "{\"status\":\"cancelled\",\"usage\":null,\"error\":null}"
+              },
+              {
+                "role": "user",
+                "content": "Continue"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "prior function result is opaque: unknown_future_state",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "function",
+                "name": "web_search",
+                "parameters": {
+                  "type": "object",
+                  "properties": {}
+                }
+              },
+              {
+                "type": "web_search"
+              }
+            ],
+            "input": [
+              {
+                "type": "function_call_output",
+                "call_id": "call_example",
+                "output": "{\"status\":\"unknown_future_state\",\"usage\":null,\"error\":null}"
+              },
+              {
+                "role": "user",
+                "content": "Continue"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "json.patch",
+            "ops": [
+              {
+                "op": "replace",
+                "path": "/tools/1/type",
+                "value": "deepseek_web_search"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "already native still checks custom conflict",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "deepseek_web_search"
+              },
+              {
+                "type": "custom"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "DeepSeek web search cannot be combined with custom, namespace or tool_search tools"
+      }
+    },
+    {
+      "name": "already native still checks previous_response_id",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "deepseek_web_search"
+              }
+            ],
+            "previous_response_id": "resp_local"
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "Remove previous_response_id, conversation and top_logprobs when using DeepSeek web search"
+      }
+    },
+    {
+      "name": "already standard plus native reader",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4-pro",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-pro",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-pro",
+            "tools": [
+              {
+                "type": "web_search"
+              },
+              {
+                "type": "deepseek_read_url"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.incompatible",
+        "message": "The standard search tool cannot be combined with deepseek_read_url"
+      }
+    },
+    {
+      "name": "do not weaken a required tool choice",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "tool_choice": "required"
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.choice",
+        "message": "DeepSeek treats required as auto. Select auto explicitly before translating search"
+      }
+    },
+    {
+      "name": "already native cannot force web tool",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 7,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-flash",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-flash",
+            "tools": [
+              {
+                "type": "deepseek_web_search"
+              }
+            ],
+            "tool_choice": {
+              "type": "deepseek_web_search"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.choice",
+        "message": "Use automatic tool selection when translating a web search tool"
+      }
+    },
+    {
+      "name": "already standard can retain its own tool choice",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4-pro",
+          "channel": {
+            "id": 11,
+            "type": 43
+          },
+          "upstreamModel": "deepseek-v4-pro",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {}
+        },
+        {
+          "body": {
+            "model": "deepseek-v4-pro",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ],
+            "tool_choice": {
+              "type": "web_search"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "Ark endpoint override uses the exact target",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 45,
+                "upstreamModel": "ep-example",
+                "searchTool": "reject",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "ep-example",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "reject",
+        "code": "search.unsupported",
+        "message": "Web search is disabled for this route"
+      }
+    },
+    {
+      "name": "a public model rule cannot mask an Ark endpoint",
+      "hook": "outbound",
+      "args": [
+        {
+          "stage": "outbound",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 45,
+                "upstreamModel": "deepseek-v4.1-flash",
+                "searchTool": "reject",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "ep-example",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    },
+    {
+      "name": "endpoint-specific default",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 45,
+                "upstreamModel": "ep-example",
+                "searchTool": "reject",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash"
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue",
+        "effects": [
+          {
+            "type": "reasoning.set",
+            "effort": "low",
+            "override": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong alias does not set the endpoint default",
+      "hook": "request",
+      "args": [
+        {
+          "stage": "request",
+          "model": "deepseek-v4.1-flash",
+          "channel": {
+            "id": 11,
+            "type": 45
+          },
+          "upstreamModel": "ep-example",
+          "attempt": 0,
+          "format": "openai_responses",
+          "path": "/v1/responses",
+          "config": {
+            "routes": [
+              {
+                "channelType": 45,
+                "upstreamModel": "deepseek-v4.1-flash",
+                "searchTool": "reject",
+                "efforts": [
+                  "none",
+                  "low",
+                  "high"
+                ],
+                "defaultEffort": "low"
+              }
+            ]
+          }
+        },
+        {
+          "body": {
+            "model": "deepseek-v4.1-flash"
+          },
+          "summary": {
+            "totalTextLength": 0,
+            "reasoningEffort": ""
+          }
+        }
+      ],
+      "expected": {
+        "action": "continue"
+      }
+    }
+  ]
+}
